@@ -1,0 +1,39 @@
+[1;36m==== Stage 3: build-domain.yml (first and only run) ====[0m
+[2m# 2026-12-02 16:28 UTC  |  cncs-sysadmin@cncs220  |  lab folder /home/cncs-sysadmin/mmehl-ansible-lab[0m
+[2m# Run with the local Administrator login: the domain (and with it the UPN in host_vars/dc.yml) does not exist until this play creates it.[0m
+
+[1m$ ansible-playbook -i inventory.ini build-domain.yml -e '{"ansible_user":"Administrator","ansible_password":"Lab-Domain-2026"}'[0m
+[1;35m[WARNING]: Found both group and host with same name: dc[0m
+
+PLAY [Build the AD domain on the Server Core DC] *******************************
+
+TASK [Set the DC hostname to dc (FQDN dc.mmehl.local)] *************************
+[0;33mchanged: [dc][0m
+
+TASK [Reboot if the hostname changed] ******************************************
+[0;33mchanged: [dc][0m
+
+TASK [Enable the built-in Administrator and set its password] ******************
+[0;33mchanged: [dc][0m
+
+TASK [Point the DC DNS at itself before forest creation] ***********************
+[0;33mchanged: [dc][0m
+
+TASK [Install the AD DS and DNS server features] *******************************
+[0;33mchanged: [dc][0m
+
+TASK [Reboot if the feature install asked for one] *****************************
+[0;36mskipping: [dc][0m
+
+TASK [Create the new forest mmehl.local] ***************************************
+[0;33mchanged: [dc][0m
+
+TASK [Open the AD service ports on every firewall profile] *********************
+[0;33mchanged: [dc][0m
+
+TASK [Verify this VM is a domain controller for mmehl.local] *******************
+[0;33mchanged: [dc][0m
+
+PLAY RECAP *********************************************************************
+[0;33mdc[0m                         : [0;32mok=8   [0m [0;33mchanged=8   [0m unreachable=0    failed=0    [0;36mskipped=1   [0m rescued=0    ignored=0   
+

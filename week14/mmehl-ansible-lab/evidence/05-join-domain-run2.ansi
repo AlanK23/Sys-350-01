@@ -1,0 +1,3 @@
+[1;36m==== join-domain.yml second run ====[0m
+[2m# 2026-12-02 16:47 UTC  |  cncs-sysadmin@cncs220  |  lab folder /home/cncs-sysadmin/mmehl-ansible-lab[0m
+[2m# SKIPPED: The Windows 11 golden image (win11.qcow2) is BitLocker-encrypted, with its key sealed to the TPM of the VM it was built on. A copy of that disk on a new VM stops at the BitLocker recovery screen (console screenshot: evidence/console-client-bitlocker-recovery.png). Without the recovery key Windows never starts, so WinRM cannot be enabled on it. The client steps (first contact on the client, both join-domain.yml runs, the client smoke checks) were skipped; everything on the DC was done. join-domain.yml is in the repo, ready to run once the client can boot.[0m

@@ -1,0 +1,28 @@
+==== Discovery: golden images, addresses, ports ====
+# 2026-12-02 15:52 UTC  |  cncs-sysadmin@cncs220  |  lab folder /home/cncs-sysadmin/mmehl-ansible-lab
+# libvirt network default: 192.168.122.0/24
+# golden image candidates (rank mtime path; 1 = exact name):
+#   1 1790035259 /opt/images/win2k25.qcow2
+#   1 1788140581 /opt/images/win11.qcow2
+# DC golden:     /opt/images/win2k25.qcow2
+# client golden: /opt/images/win11.qcow2
+# backing files for the VMs (private read-only copies): /var/lib/libvirt/images/mmehl-ansible/golden/win2k25.qcow2, /var/lib/libvirt/images/mmehl-ansible/golden/win11.qcow2
+
+$ sudo bash scripts/inspect-golden.sh /opt/images/win2k25.qcow2
+product=Windows Server 2025 Standard Evaluation
+root=/dev/sda2
+control_set=ControlSet001
+boot=bios
+disk_bus=sata
+nic_model=e1000e
+
+$ sudo bash scripts/inspect-golden.sh /opt/images/win11.qcow2
+product=unknown (BitLocker-encrypted /dev/sda3)
+encrypted=/dev/sda3
+boot=uefi
+disk_bus=unknown
+nic_model=unknown
+# client image is BitLocker-encrypted: no VM boots it yet, so disk/NIC follow the Server image: sata / e1000e
+# WinRM on the client is enabled from its console (the guide's Lesson 2 step), not offline.
+# dc     mmehl-win2025core  192.168.122.30  52:54:00:a1:00:14  viewer 3006  rdp 3008
+# client mmehl-win11  192.168.122.31  52:54:00:a1:00:15  viewer 3007  rdp 3009

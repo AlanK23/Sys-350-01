@@ -1,0 +1,14 @@
+---
+# group_vars/windows.yml: Windows over WinRM.
+#
+# The golden images ship WinRM 5985 (HTTP) on the Server image; the client
+# image needs Enable-PSRemoting once. Login accounts differ per image, so they
+# live in host_vars.
+#
+# ntlm + no cert validation is the lab setting; real estates use Kerberos
+# with CredSSP or certificate auth.
+ansible_connection: winrm
+ansible_winrm_transport: ntlm
+ansible_winrm_server_cert_validation: ignore
+ansible_port: 5985
+ansible_winrm_scheme: http

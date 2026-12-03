@@ -1,0 +1,11 @@
+/opt/images/win2k25.qcow2
+/opt/images/win11.qcow2
+/var/lib/libvirt/images/ubuntu-base.qcow2
+/var/lib/libvirt/images/mmehl-dc1.qcow2
+/var/lib/libvirt/images/mmehl-win11.qcow2
+/var/lib/libvirt/images/mmehl/mmehl-ubuntu-server.qcow2
+/var/lib/libvirt/images/mmehl/mmehl-ubuntu-base.qcow2
+/var/lib/libvirt/images/mmehl/mmehl-ubuntu-srv-base.qcow2
+/var/lib/libvirt/images/mmehl/mmehl-ubuntu-srv.qcow2
+/var/lib/libvirt/images/mmehl-ubuntu-server.qcow2
+/var/lib/libvirt/images/mmehl-win-srv.qcow2

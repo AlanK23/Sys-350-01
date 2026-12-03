@@ -1,0 +1,67 @@
+==== Stage 2: WinRM bootstrap and first contact (ad-hoc) ====
+# 2026-12-02 16:28 UTC  |  cncs-sysadmin@cncs220  |  lab folder /home/cncs-sysadmin/mmehl-ansible-lab
+# Port 5985 probe from the lab host (before trusting any module error):
+
+$ nc -zv -w 3 192.168.122.30 5985
+Connection to 192.168.122.30 5985 port [tcp/*] succeeded!
+# CLIENT SKIPPED: The Windows 11 golden image (win11.qcow2) is BitLocker-encrypted, with its key sealed to the TPM of the VM it was built on. A copy of that disk on a new VM stops at the BitLocker recovery screen (console screenshot: evidence/console-client-bitlocker-recovery.png). Without the recovery key Windows never starts, so WinRM cannot be enabled on it. The client steps (first contact on the client, both join-domain.yml runs, the client smoke checks) were skipped; everything on the DC was done. join-domain.yml is in the repo, ready to run once the client can boot.
+# DC still has the golden-image password: set the lab domain password first (build-domain.yml sets it again).
+
+$ ansible -i inventory.ini dc -m ansible.windows.win_user -a 'name=Administrator password=*** account_disabled=no update_password=always' -e '<golden login>'
+[WARNING]: Found both group and host with same name: dc
+dc | CHANGED => {
+    "account_disabled": false,
+    "account_locked": false,
+    "changed": true,
+    "description": "Built-in account for administering the computer/domain",
+    "fullname": "",
+    "groups": [
+        {
+            "name": "Administrators",
+            "path": "WinNT://WORKGROUP/WIN-7A8NTFQTR7H/Administrators"
+        }
+    ],
+    "name": "Administrator",
+    "password_expired": false,
+    "password_never_expires": false,
+    "path": "WinNT://WORKGROUP/WIN-7A8NTFQTR7H/Administrator",
+    "sid": "S-1-5-21-3950201967-2735464017-4202507847-500",
+    "state": "present",
+    "user_cannot_change_password": false
+}
+# Before the domain exists the DC has only its local Administrator, so the UPN in host_vars/dc.yml is overridden with the bare name until build-domain.yml has run.
+# Before the join the client only has its local account, so champuser is passed with -e (host_vars/client.yml is the domain login used after the join).
+
+$ ansible -i inventory.ini dc -m ansible.windows.win_ping -e '{"ansible_user":"Administrator","ansible_password":"Lab-Domain-2026"}'
+[WARNING]: Found both group and host with same name: dc
+dc | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+
+$ ansible -i inventory.ini dc -m ansible.windows.win_shell -a hostname -e '{"ansible_user":"Administrator","ansible_password":"Lab-Domain-2026"}'
+[WARNING]: Found both group and host with same name: dc
+dc | CHANGED | rc=0 >>
+WIN-7A8NTFQTR7H
+
+# Bootstrap evidence from inside each guest: the log of the one-time Enable-PSRemoting run, the listener, the all-profiles rule, the token filter.
+
+$ ansible -i inventory.ini dc -m ansible.windows.win_shell -a '<bootstrap checks>'
+[WARNING]: Found both group and host with same name: dc
+dc | CHANGED | rc=0 >>
+--- C:\mmehl-winrm-bootstrap.log (Enable-PSRemoting -Force -SkipNetworkProfileCheck, run once at first boot)
+2026-12-02T08:20:10  bootstrap start on WIN-7A8NTFQTR7H
+2026-12-02T08:20:33  Enable-PSRemoting -Force -SkipNetworkProfileCheck : OK (attempt 1)
+2026-12-02T08:20:33  New-NetFirewallRule -DisplayName WinRM-Any -LocalPort 5985 -Profile Any : present
+2026-12-02T08:20:33  LocalAccountTokenFilterPolicy = 1
+2026-12-02T08:20:34  WinRM service: Running; listener: Transport=HTTP,Address=*
+2026-12-02T08:20:34  NetBIOS over TCP/IP disabled
+2026-12-02T08:20:34  sleep and hibernation off
+2026-12-02T08:20:34  bootstrap complete; one-shot service disabled
+--- WinRM listener
+Transport=HTTP, Address=*
+--- firewall rule WinRM-Any
+WinRM-Any  Enabled=True  Profile=Any  Direction=Inbound  Action=Allow  Protocol=TCP  LocalPort=5985
+--- LocalAccountTokenFilterPolicy
+1
+

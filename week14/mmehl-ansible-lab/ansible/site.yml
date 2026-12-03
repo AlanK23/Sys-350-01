@@ -1,0 +1,5 @@
+---
+# site.yml: every Windows play in dependency order.
+# build-domain.yml must only ever run once per fresh DC disk.
+- import_playbook: build-domain.yml
+- import_playbook: join-domain.yml
